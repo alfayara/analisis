@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penentuan Tindak Lanjut Hukdis ASN</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        background: linear-gradient(135deg, #fceabb, #f8b195, #c5e1a5, #a5d8ff);
+        background-size: 400% 400%;
+        animation: gradientBG 12s ease infinite;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    .container {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0px 8px 15px rgba(0,0,0,0.2);
+        backdrop-filter: blur(6px);
+        max-width: 1000px;
+        margin: auto;
+        overflow-x: auto;
+    }
+    h3 {
+        text-align: center;
+        color: #2d6a4f;
+        margin-bottom: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        vertical-align: top;
+    }
+    th {
+        text-align: center;
+        background: #63ab84;
+        color: white;
+    }
+    select, input {
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #95d5b2;
+        background-color: #f0fdf4;
+        font-size: 14px;
+    }
+    .result {
+        background: #63ab84;
+        color: white;
+        padding: 8px;
+        border-radius: 6px;
+        font-size: 13px;
+        line-height: 1.4;
+        white-space: pre-line;
+    }
+    .result.error {
+        background: #d62828;
+    }
+    .buttons {
+        margin-top: 15px;
+        text-align: center;
+    }
+    button {
+        background: #2d6a4f;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        margin: 5px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    button:hover {
+        background: #1b4332;
+    }
+
+    /* Ikon tanda tanya */
+    .help-icon {
+        position: fixed;
+        top: 15px;
+        right: 20px;
+        background: #0077b6;
+        color: white;
+        font-weight: bold;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        text-align: center;
+        line-height: 30px;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        z-index: 1000;
+    }
+    .help-icon:hover {
+        background: #005f87;
+    }
+
+    /* Popup panduan */
+    .popup {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.5);
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+    }
+    .popup-content {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        width: 600px;
+        max-width: 90%;
+        text-align: left;
+    }
+    .popup-content h3 {
+        margin-top: 0;
+    }
+    .close-btn {
+        margin-top: 15px;
+        padding: 6px 10px;
+        background: #0077b6;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .close-btn:hover {
+        background: #005f87;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h3>Analisis Tindak Lanjut Rekomendasi Hukuman Disiplin ASN</h3>
+    <table id="data-table">
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Jabatan</th>
+                <th>Jenis Hukuman</th>
+                <th>Hasil</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            <!-- baris awal -->
+            <tr>
+                <td><input type="text" placeholder="Isi nama"></td>
+                <td>
+                    <select>
+                        <option value="">-- Pilih Jabatan --</option>
+                        <option value="ppt_utama">Pejabat Pimpinan Tinggi Utama</option>
+                        <option value="ppt_madya">Pejabat Pimpinan Tinggi Madya</option>
+                        <option value="ppt_pratama">Pejabat Pimpinan Tinggi Pratama</option>
+                        <option value="administrator">Pejabat Administrator</option>
+                        <option value="pengawas">Pejabat Pengawas</option>
+                        <option value="fungsional">Fungsional</option>
+                        <option value="jfahliutama">Fungsional Ahli Utama</option>
+                        <option value="pelaksana">Pelaksana</option>
+                    </select>
+                </td>
+                <td>
+                    <select>
+                        <option value="">-- Pilih Hukuman --</option>
+                        <option value="ringan">Ringan</option>
+                        <option value="sedang">Sedang</option>
+                        <option value="berat">Berat</option>
+                    </select>
+                </td>
+                <td><div class="result">-</div></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="buttons">
+        <button onclick="tambahBaris()">Tambah Baris</button>
+        <button onclick="analisisSemua()">Analisis Semua</button>
+    </div>
+</div>
+
+<!-- Ikon bantuan -->
+<div class="help-icon" onclick="bukaPanduan()">?</div>
+
+<!-- Popup panduan -->
+<div class="popup" id="popup">
+    <div class="popup-content">
+        <h3>Panduan Penggunaan</h3>
+        <ol>
+            <li>Isi kolom <b>Nama</b> di sebelah kiri.</li>
+            <li>Pilih <b>Jabatan</b> dari menu dropdown.</li>
+            <li>Pilih <b>Pejabat Pimpinan Tinggi Madya</b> jika jabatan ybs. (yang dihukum) adalah Sekretaris Jenderal, Direktur Jenderal, Inspektur Jenderal, Kepala Badan, atau Staf Ahli.</li>
+            <li>Pilih <b>Pejabat Pimpinan Tinggi Pratama</b> jika jabatan ybs. adalah Kepala Biro, Direktur, Inspektur, Kepala Pusat, Sekretaris Inspektorat Jenderal, Sekretaris Badan, atau Kepala Kantor Wilayah.</li>
+            <li>Pilih <b>Pejabat Administrator</b> jika jabatan ybs. adalah Kepala Bagian, Kepala Subdirektorat, Kepala Bidang, Kepala Kantor Kementerian Agama Kab/Kota, atau Pembimbing Masyarakat.</li>
+            <li>Pilih <b>Pejabat Pengawas</b> jika jabatan ybs. adalah Kepala Subbagian, Kepala Seksi, atau Penyelenggara.</li>
+            <li>Pilih <b>Pelaksana</b> jika jabatan ybs. bukan jabatan struktural dan tidak diikuti oleh "ahli pertama" atau "ahli muda" dan seterusnya.</li>
+            <li>Pilih <b>Jenis Hukuman</b> dari menu dropdown.</li>
+            <li>Klik <b>Tambah Baris</b> jika ingin menambahkan orang lain.</li>
+            <li>Klik <b>Analisis Semua</b> untuk menampilkan hasil.</li>
+            <li>Hasil analisis akan muncul dalam kotak hijau.</li>
+        </ol>
+        <button class="close-btn" onclick="tutupPanduan()">Tutup</button>
+    </div>
+</div>
+
+<script>
+    const aturan = {
+        "ppt_pratama|sedang": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf a PP No. 94 Tahun 2021"
+        },
+        "ppt_pratama|ringan": {
+            pejabatYangBerwenang: "Pejabat Pimpinan Tinggi Madya",
+            tindakLanjut: "Surat Kewenangan",
+            dasarHukum: "Pasal 20 huruf a PP No. 94 Tahun 2021"
+        },
+        "ppt_pratama|berat": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf a PP No. 94 Tahun 2021"
+        },
+        "fungsional|ringan": {
+            pejabatYangBerwenang: "Atasan Langsung",
+            tindakLanjut: "Surat Kewenangan",
+            dasarHukum: "Pasal 21 huruf c (PPT Pratama)/22 huruf c (Administrator)/23 huruf c (Pengawas) PP No. 94 Tahun 2021"
+        },
+        "fungsional|sedang": {
+            pejabatYangBerwenang: "Atasan Langsung",
+            tindakLanjut: "Surat Kewenangan Menghukum",
+            dasarHukum: "Pasal 21 huruf c (PPT Pratama)/22 huruf c (Pejabat Administrator) PP No. 94 Tahun 2021"
+        },
+        "fungsional|berat": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf d PP No. 94 Tahun 2021"
+   	},
+        "pengawas|ringan": {
+            pejabatYangBerwenang: "Pejabat Administrator",
+            tindakLanjut: "Surat Kewenangan Menghukum",
+            dasarHukum: "Pasal 22 huruf a PP No. 94 Tahun 2021"
+   	},
+        "pengawas|sedang": {
+            pejabatYangBerwenang: "Pejabat Pimpinan Tinggi Pratama",
+            tindakLanjut: "Surat Kewenangan Menghukum",
+            dasarHukum: "Pasal 21 huruf b PP No. 94 Tahun 2021"
+   	},
+        "pengawas|berat": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf c PP No. 94 Tahun 2021"
+   	},
+        "administrator|ringan": {
+            pejabatYangBerwenang: "Pejabat Pimpinan Tinggi Pratama",
+            tindakLanjut: "Surat Kewenangan Menghukum",
+            dasarHukum: "Pasal 21 huruf a PP No. 94 Tahun 2021"
+   	},
+        "administrator|sedang": {
+            pejabatYangBerwenang: "Pejabat Pimpinan Tinggi Madya",
+            tindakLanjut: "Surat Keputusan (SK) Sekretaris Jenderal",
+            dasarHukum: "Pasal 20 huruf b PP No. 94 Tahun 2021"
+   	},
+        "administrator|berat": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf c PP No. 94 Tahun 2021"
+   	},
+        "ppt_madya|ringan": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (1) PP No. 94 Tahun 2021"
+   	},
+        "ppt_madya|sedang": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (1) PP No. 94 Tahun 2021"
+   	},
+        "ppt_madya|berat": {
+            pejabatYangBerwenang: "Menteri, Presiden (khusus PDH TAPS)",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (1), Pasal 17 ayat (2) (PDH TAPS) PP No. 94 Tahun 2021"
+   	},
+        "ppt_utama|ringan": {
+            pejabatYangBerwenang: "Presiden",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 17 ayat (1) PP No. 94 Tahun 2021"
+   	},
+        "ppt_utama|sedang": {
+            pejabatYangBerwenang: "Presiden",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 17 ayat (1) PP No. 94 Tahun 2021"
+   	},
+        "ppt_utama|berat": {
+            pejabatYangBerwenang: "Presiden",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 17 ayat (1) PP No. 94 Tahun 2021"
+   	},
+        "jfahliutama|ringan": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf b PP No. 94 Tahun 2021"
+   	},
+        "jfahliutama|sedang": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf b PP No. 94 Tahun 2021"
+   	},
+        "jfahliutama|berat": {
+            pejabatYangBerwenang: "Menteri, Presiden (khusus PDH TAPS)",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf b, Pasal 17 ayat (2) (PDH TAPS) PP No. 94 Tahun 2021"
+   	},
+        "pelaksana|berat": {
+            pejabatYangBerwenang: "Menteri",
+            tindakLanjut: "Surat Keputusan (SK)",
+            dasarHukum: "Pasal 18 ayat (2) huruf c PP No. 94 Tahun 2021"
+   	},
+        "pelaksana|sedang": {
+            pejabatYangBerwenang: "Pejabat Administrator",
+            tindakLanjut: "Surat Kewenangan Menghukum",
+            dasarHukum: "Pasal 22 huruf b PP No. 94 Tahun 2021"
+   	},
+        "pelaksana|ringan": {
+            pejabatYangBerwenang: "Pejabat Pengawas",
+            tindakLanjut: "Surat Kewenangan Menghukum",
+            dasarHukum: "Pasal 23 huruf a PP No. 94 Tahun 2021"
+        }
+    };
+
+    function tambahBaris() {
+        const tbody = document.getElementById("table-body");
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td><input type="text" placeholder="Isi nama"></td>
+            <td>
+                <select>
+                    <option value="">-- Pilih Jabatan --</option>
+                    <option value="ppt_utama">Pejabat Pimpinan Tinggi Utama</option>
+                    <option value="ppt_madya">Pejabat Pimpinan Tinggi Madya</option>
+                    <option value="ppt_pratama">Pejabat Pimpinan Tinggi Pratama</option>
+                    <option value="administrator">Pejabat Administrator</option>
+                    <option value="pengawas">Pejabat Pengawas</option>
+                    <option value="fungsional">Fungsional</option>
+                    <option value="jfahliutama">Fungsional Ahli Utama</option>
+                    <option value="pelaksana">Pelaksana</option>
+                </select>
+            </td>
+            <td>
+                <select>
+                    <option value="">-- Pilih Hukuman --</option>
+                    <option value="ringan">Ringan</option>
+                    <option value="sedang">Sedang</option>
+                    <option value="berat">Berat</option>
+                </select>
+            </td>
+            <td><div class="result">-</div></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function analisisSemua() {
+        const tbody = document.getElementById("table-body");
+        const rows = tbody.getElementsByTagName("tr");
+
+        for (let row of rows) {
+            const jabatan = row.cells[1].querySelector("select").value;
+            const hukuman = row.cells[2].querySelector("select").value;
+            const hasilDiv = row.cells[3].querySelector(".result");
+            const key = `${jabatan}|${hukuman}`;
+
+            if (aturan[key]) {
+                hasilDiv.textContent = 
+                    `Pejabat: ${aturan[key].pejabatYangBerwenang}\n` +
+                    `Tindak Lanjut: ${aturan[key].tindakLanjut}\n` +
+                    `Dasar Hukum: ${aturan[key].dasarHukum}`;
+                hasilDiv.classList.remove("error");
+            } else {
+                hasilDiv.textContent = "Kombinasi tidak ditemukan";
+                hasilDiv.classList.add("error");
+            }
+        }
+    }
+
+    function bukaPanduan() {
+        document.getElementById('popup').style.display = "flex";
+    }
+
+    function tutupPanduan() {
+        document.getElementById('popup').style.display = "none";
+    }
+</script>
+
+</body>
+</html>
